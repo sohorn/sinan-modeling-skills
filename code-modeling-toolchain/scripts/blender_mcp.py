@@ -134,7 +134,7 @@ def main():
         if argv[0] == "tools":
             r = bl.request("tools/list")
             for t in r["result"]["tools"]:
-                print(t["name"], "-", (t.get("description") or "").split("\n")[0][:110])
+                print(t["name"], "-", (t.get("description") or "").strip().split("\n")[0][:110])
             return
         name = argv[0]
         args = _load_args(argv[1]) if len(argv) > 1 else {}

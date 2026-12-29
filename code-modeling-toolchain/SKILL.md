@@ -23,12 +23,12 @@ description: 用代码驱动 Blender 或 SketchUp 做精密建模时使用；覆
 ## 默认工作流（硬顺序）
 
 1. **环境与真值**：先确认 Blender 进程与 9876 端口；断连就停并报告“MCP 未连通”，不退回 `--background` 后台脚本。先写参数表与来源；参考图只取比例、轮廓和结构关系，量不到的标 `TBD`，不估算当真是。
-2. **造型与结构**：Blender MCP 实时控制。硬表面走非破坏路线：干净块体底模 → 修改器布尔（Bool Tool / `nd.bool_*` / `object.hardflow_boolean`）→ Bevel 修改器（Angle 30–40°、Segments 2–3、Clamp Overlap、Harden Normals）→ Weighted Normal（或 `nd.wn`）→ 导出前按 `Mirror → Boolean → Bevel → Weighted Normal` 顺序 apply。禁止用 `bmesh.ops` 的布尔/倒角把结果烘死进顶点；禁止把 `generate_3d` 的 AI 网格当硬表面成品。
+2. **造型与结构**：Blender MCP 实时控制。硬表面走非破坏路线：干净块体底模 → 修改器布尔（Bool Tool / `nd.bool_*` / `object.hardflow_boolean`）→ Bevel 修改器（Angle 30–40°、Segments 2、Clamp Overlap、Harden Normals）→ Weighted Normal（或 `nd.wn`）→ 导出前按 `Mirror → Boolean → Bevel → Weighted Normal` 顺序 apply。Bevel 段数用 2：实测立方体类块体用 Segments 3 时，每个三边交汇角会生成三角面（每个方块 8 个），过不了四边面硬门；确需 3 段必须先修角部再验收。禁止用 `bmesh.ops` 的布尔/倒角把结果烘死进顶点；禁止把 `generate_3d` 的 AI 网格当硬表面成品。
 3. **数值与拓扑验收**：回读包围盒、分段尺寸、净空/落地、体积、非流形、法线。硬表面件先跑拓扑体检（只读；可用 bmesh 自查，逐项按以下门槛核），门槛：非流形边 0、边界边 0、孤立点 0、退化面 0、非平面多边面 0、scale=1、**全四边面布线：四边面 100%、三角面 0、N 边面 0**。发现三角面先用 `tris_convert_to_quads`、LoopTools/EdgeFlow 加环切线或局部重布转成四边面，残余要手工切开重布；不设比例容忍，不用三角面或“>95%”交差。不过门先修复，不进入材质。圆柱端盖、球面、倒角收口也用四边面环线封口，不留三角扇或 N 边面。
-4. **UV 展开（必走）**：要导出的 mesh 必须有 UV 层；按材质/构件分缝，无重叠，texel density 与尺寸匹配，检查拉伸和接缝（参考包内 `uv-workflow/SKILL.md`）。没有 UV 不得进入导出。
-5. **贴图烘焙与材质（必走）**：Blender 里的噪波/渐变/凹凸等程序材质，导出前必须烘成图像：BaseColor、Roughness、Normal、Metallic（按需）、Alpha/Opacity（玻璃、半透、磨砂）。默认 2048 PNG，文件名与材质一一对应；最终材质节点只保留 Image Texture → Principled BSDF 的导出兼容结构；贴图打包进 `.blend`。禁止把纯程序材质或纯色材质留到 SU 里靠事后补图。
-6. **跨软件导出与导入**：SU 2022 默认没有 FBX/OBJ 导入器，走 DAE（你的环境如果装了对应导入器可改用）。DAE 会丢材质名、把颜色按线性值处理，导入后按材质清单核对颜色、贴图、透明度并改名；贴图必须在 DAE 中随 UV 带入。不把“导入成功”写成“尺寸/材质正确”，分别回读包围盒、面数与材质。
-7. **SU/Enscape 验收（必走）**：导入后在 SU 查包围盒、原点、比例和组件命名；在 Enscape 材质编辑器里设金属度、粗糙度、透明/磨砂，按 **Enscape 实际画面**验收，不拿 SU 视口缩略图定稿；保存后重开确认。G3/G4/G5 未过不称成品。
+4. **UV 展开（必走）**：要导出的 mesh 必须有 UV 层；按材质/构件分缝，无重叠，texel density 与尺寸匹配，检查拉伸和接缝（参考包内 `uv-workflow/SKILL.md`）。多个物体共用一套 0–1 贴图时要给它们分块摆 UV（如按 2×2 分格），不要叠在一起烘。没有 UV 不得进入导出。
+5. **贴图烘焙与材质（必走）**：Blender 里的噪波/渐变/凹凸等程序材质，导出前必须烘成图像：BaseColor、Roughness、Normal、Metallic（按需）、Alpha/Opacity（玻璃、半透、磨砂）。默认 2048 PNG，文件名与材质一一对应；最终材质节点只保留 Image Texture → Principled BSDF 的导出兼容结构；贴图打包进 `.blend`。同时写一份材质清单（JSON 或表格：材质名、贴图文件、金属度、UV 说明），供 SU 导入后重映射。禁止把纯程序材质或纯色材质留到 SU 里靠事后补图。
+6. **跨软件导出与导入**：先确认目标 SketchUp 装了什么导入器：SU 2022 默认只有 DAE（以及 DWG/DXF/IFC/KMZ/STL/3DS），没有 FBX/OBJ 导入器。**如果要用 FBX/OBJ 路线，请先给对方的 SketchUp 安装 FBX 和 OBJ 导入器并确认 File → Import 能选到这两个格式。为什么要提醒：** SU 2022 默认缺这两个导入器，FBX/OBJ 根本导不进去；而 DAE 导入会丢材质名（显示 `<auto>`）并把颜色按线性值处理，FBX 通常能保留材质名，可以省掉改名和重链贴图。没有 FBX/OBJ 导入器就走 DAE：导出勾选复制纹理、相对路径，导入后按材质清单把 `<auto>` 材质改名、按 sRGB 核对颜色、重链贴图，贴图必须随 UV 一起带入。Blender 5.0 起内置 Collada 导出被移除，导 DAE 要先装官方扩展 Collada Support。不把“导入成功”写成“尺寸/材质正确”，分别回读包围盒、面数与材质。
+7. **SU/Enscape 验收（必走）**：SU 2022 是原环境实测基线，不是版本要求，其他 SU 版本未实测、先确认导入器与 Enscape 联动。导入后在 SU 查包围盒、原点、比例和组件命名；在 Enscape 材质编辑器里设金属度、粗糙度、透明/磨砂，按 **Enscape 实际画面**验收，不拿 SU 视口缩略图定稿；保存后重开确认。G3/G4/G5 未过不称成品。
 
 ## 硬门（不可降级）
 
@@ -45,5 +45,5 @@ description: 用代码驱动 Blender 或 SketchUp 做精密建模时使用；覆
 - `references/local-blender-addons.md`：Blender 插件建议清单、算子入口与使用边界
 - `references/mcp-for-blender.md`：MCP 连接、工具面与截图限制
 - `references/blender-skills.md`：95 个外部工作流包的按需路由；含硬表面与 UV/材质/导出路线
-- `references/sketchup-mcp.md`：SU 2022 导入限制、现有 Ruby 桥与 DAE 注意事项
+- `references/sketchup-mcp.md`：SU 版本与导入器（含 FBX/OBJ 导入器提醒）、现有 Ruby 桥与 DAE 注意事项
 - `references/adai-sketchup.md`：ADAI 的受管事务参考与兼容边界

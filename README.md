@@ -1,6 +1,6 @@
 # 司南建模 Skill 库
 
-司南本地技能库里的两个建模 skill 的公开版。
+司南建模 skill 的公开版：在豆包里通过 MCP 连接操控 Blender（SketchUp 走本地 Ruby 桥）完成三维建模。
 
 ## 包含
 
@@ -9,4 +9,4 @@
 
 ## 使用
 
-把对应的 skill 目录放进你的 skills 目录（例如 `.user_skills/`）即可。每个 skill 的入口是 `SKILL.md`，细则在 `references/`，脚本在 `scripts/`。
+把对应的 skill 目录放进你的 skills 目录（例如 `.user_skills/`）即可。每个 skill 的入口是 `SKILL.md`，细则在 `references/`，脚本在 `scripts/`。Blender 控制走 MCP 连接本机正在运行的 Blender。

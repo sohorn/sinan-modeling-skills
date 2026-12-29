@@ -1,18 +1,25 @@
-$ErrorActionPreference = 'SilentlyContinue'
-
-$root = 'E:\工具\建模开源'
-$repos = @(
-    'mcp-for-blender',
-    'blender-skills',
-    'sketchup-mcp',
-    'adai-sketchup-skill-mcp'
+﻿param(
+    [string]$ReposRoot = $env:MODELING_REPOS_ROOT
 )
 
+$ErrorActionPreference = 'SilentlyContinue'
+
 Write-Output '== Repositories =='
-foreach ($repo in $repos) {
-    $path = Join-Path $root $repo
-    $exists = Test-Path -LiteralPath $path -PathType Container
-    Write-Output ("{0}: {1}  {2}" -f $repo, $exists, $path)
+if ($ReposRoot) {
+    $repos = @(
+        'mcp-for-blender',
+        'blender-skills',
+        'sketchup-mcp',
+        'adai-sketchup-skill-mcp'
+    )
+    foreach ($repo in $repos) {
+        $path = Join-Path $ReposRoot $repo
+        $exists = Test-Path -LiteralPath $path -PathType Container
+        Write-Output ("{0}: {1}  {2}" -f $repo, $exists, $path)
+    }
+}
+else {
+    Write-Output 'skip: 设置环境变量 MODELING_REPOS_ROOT 或传入 -ReposRoot 可检查可选参考仓库'
 }
 
 Write-Output ''
@@ -33,13 +40,6 @@ Write-Output ''
 Write-Output '== Blender / SketchUp =='
 $blender = (Get-Command blender -ErrorAction SilentlyContinue).Source
 if (-not $blender) {
-    $direct = @(
-        'E:\SteamLibrary\steamapps\common\Blender\blender.exe'
-    )
-    $found = $direct | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-    if ($found) { $blender = $found }
-}
-if (-not $blender) {
     $roots = @(
         'C:\Program Files\Blender Foundation',
         'D:\Program Files\Blender Foundation',
@@ -53,13 +53,6 @@ Write-Output ("Blender: {0}" -f ($(if ($blender) { $blender } else { 'NOT FOUND'
 $sketchup = $null
 $runningSu = Get-Process SketchUp -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($runningSu -and $runningSu.Path) { $sketchup = $runningSu.Path }
-if (-not $sketchup) {
-    $direct = @(
-        'E:\a\su2022\SketchUp.exe'
-    )
-    $found = $direct | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-    if ($found) { $sketchup = $found }
-}
 if (-not $sketchup) {
     $suRoots = @(
         'C:\Program Files\SketchUp',

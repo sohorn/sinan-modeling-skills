@@ -1,6 +1,6 @@
 # blender-skills 工作流包
 
-本地仓库：`E:\工具\建模开源\blender-skills`  
+仓库：https://github.com/arjun988/blender-skills  
 版本：2.1.0  
 许可：MIT  
 来源：https://github.com/arjun988/blender-skills
@@ -11,7 +11,7 @@
 
 需要时直接 Read 仓库里的文件：
 
-- 总路由：`E:\工具\建模开源\blender-skills\.claude\skills\blender-director\SKILL.md`
+- 总路由：`<blender-skills 仓库>\.claude\skills\blender-director\SKILL.md`
 - 通用建模：`.claude\skills\blender-modeler\SKILL.md`
 - 道具/软装块体：`.claude\skills\prop-artist\SKILL.md`
 - 硬表面件（圆环、外框、扣件）：`.claude\skills\hard-surface\SKILL.md`
@@ -44,7 +44,7 @@ blender-director（只做路由）
 
 ```text
 hard-surface（非破坏布尔/倒角/法线）
-→ 本机插件 Hardflow / ND / EdgeFlow / Bool Tool / LoopTools + bl_topology_audit.py
+→ 建议插件 Hardflow / ND / EdgeFlow / Bool Tool / LoopTools + 拓扑体检
 → uv-workflow（分缝、无重叠、查拉伸）
 → materials → texture-workflow（烘 BaseColor/Roughness/Normal/Metallic/Alpha）
 → export-pipeline（DAE 或已确认可用的 importer）
@@ -52,8 +52,8 @@ hard-surface（非破坏布尔/倒角/法线）
 ```
 
 - UV 展开与贴图烘焙是 SU 交付的必走项：程序节点不烘成贴图就进 DAE，SU 里只剩纯色，属于未完成，不得写成“后续可做”。
-- 布线是四边面硬门：四边面 100%、三角面 0、N 边面 0，先过 `bl_topology_audit.py` 再进 UV；不允许留三角面等后期修破面。
-- 本机插件与算子清单见 `references/local-blender-addons.md`，不要重复安装扩展平台已有插件。
+- 布线是四边面硬门：四边面 100%、三角面 0、N 边面 0，先过拓扑体检再进 UV；不允许留三角面等后期修破面。
+- 插件与算子清单见 `references/local-blender-addons.md`，已装过的不要重复安装。
 
 - `references/reference-image-match.md` 的顺序可借鉴：先写参考分析，再定相机、主形、二级结构、材质、灯光，最后截图比对。它明确限制截图比对最多三轮。
 - 包里的流程是参考，不覆盖用户参数表、真实现有模型尺寸或现场检查结果。

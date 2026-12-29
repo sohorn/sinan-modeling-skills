@@ -24,4 +24,4 @@
 
 ## 不在本目录的 Blender 扩展
 
-Hardflow、ND、EdgeFlow、Bool Tool、LoopTools、BoltFactory、PolyQuilt Retopology Tool、TopoPot、Auto Mirror、F2、Simple Renaming、Extra Mesh Objects、Extra Curve Objects、Archimesh、ClothDrop Reborn 等属于 Blender 官方扩展平台（extensions.blender.org）的扩展，没有离线安装包；在 Blender 偏好设置 → 获取扩展 里按名字搜索安装即可。本机已装版本与算子入口见 `code-modeling-toolchain/references/local-blender-addons.md`。
+Hardflow、ND、EdgeFlow、Bool Tool、LoopTools、BoltFactory、PolyQuilt Retopology Tool、TopoPot、Auto Mirror、F2、Simple Renaming、Extra Mesh Objects、Extra Curve Objects、Archimesh、ClothDrop Reborn 等属于 Blender 官方扩展平台（extensions.blender.org）的扩展，没有离线安装包；在 Blender 偏好设置 → 获取扩展 里按名字搜索安装即可。原环境的已装版本与算子入口见 `code-modeling-toolchain/references/local-blender-addons.md`。

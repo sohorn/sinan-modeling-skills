@@ -1,6 +1,6 @@
-# 本机 Blender 插件清单（2026-12-29 核实）
+# Blender 插件清单（原环境 2026-12-29 核实）
 
-Blender 5.3.1，MCP 9876 在跑。`bpy.context.preferences.addons` 当前启用 29 项：19 个 `bl_ext.blender_org` 扩展，加 `blender_mcp`、`node_wrangler`、`bl_pkg`、`cycles` 及内置导入导出插件。`userpref.blend` 已保存（13:29），扩展目录 `%APPDATA%\Blender Foundation\Blender\5.3\extensions\blender_org`。**不要重复安装已启用插件。**
+原环境（2026-12-29 核实）：Blender 5.3.1，MCP 9876 在跑，`bpy.context.preferences.addons` 启用 29 项：19 个 `bl_ext.blender_org` 扩展，加 `blender_mcp`、`node_wrangler`、`bl_pkg`、`cycles` 及内置导入导出插件。扩展目录 `%APPDATA%\Blender Foundation\Blender\5.3\extensions\blender_org`（Blender 版本不同路径会变）。**先查本机扩展，已启用的不要重复安装。**
 
 ## 硬表面 / 布尔 / 倒角
 
@@ -33,7 +33,7 @@ Blender 5.3.1，MCP 9876 在跑。`bpy.context.preferences.addons` 当前启用 
 
 ## 控制与内置
 
-- `blender_mcp`：MCP for Blender，`localhost:9876`，通过 `E:\司南总控\tools\bl_mcp.py` 调 `execute_blender_code` / `get_scene_info` / `look`。
+- `blender_mcp`：MCP for Blender，`localhost:9876`，在支持 MCP 的宿主里调 `execute_blender_code` / `get_scene_info` / `look`。
 - `node_wrangler`：材质节点整理。
 - 其余启用的内置项：`bl_pkg`、`cycles`、`io_anim_bvh`、`io_curve_svg`、`io_mesh_uv_layout`、`io_scene_fbx`、`io_scene_gltf2`、`pose_library`。
 
@@ -53,4 +53,4 @@ print(json.dumps({"count": len(keys), "extensions": ext}, ensure_ascii=False))
 
 - 使用前先验证扩展已启用、算子存在：`getattr(bpy.ops.nd, 'bool_vanilla', None)` 等；不存在就明确说没有，不编造工具名。
 - 新扩展的安装/启用走 Blender 官方扩展平台（可经 MCP `bpy.ops.extensions.package_install` / `package_install_files`），装完 `bpy.ops.wm.save_userpref()` 并检查返回；不要走后台脚本或重复安装。
-- 硬表面交付前跑 `E:\司南总控\tools\bl_topology_audit.py`（只读），不达标先修再进 UV；布线门槛是全四边面（四边面 100%、三角面 0、N 边面 0），用 LoopTools / EdgeFlow / Tris to Quads 转面并整理环线，圆柱端盖与球面也不留三角扇或 N 边面。
+- 硬表面交付前跑拓扑体检（只读），不达标先修再进 UV；布线门槛是全四边面（四边面 100%、三角面 0、N 边面 0），用 LoopTools / EdgeFlow / Tris to Quads 转面并整理环线，圆柱端盖与球面也不留三角扇或 N 边面。

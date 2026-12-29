@@ -4,7 +4,7 @@
 
 ## 流程（对应 SKILL 的四道门禁）
 0. 输入体检：列出视图数量、透视、反光/光照干扰、尺度参照；缺的写假设。
-1. 写骨架 + 出 2–3 个粗模候选（8–12mm 步长，单个 < 30s，每个 1 张预览）→ 主人确认。
+1. 写骨架 + 出 2–3 个粗模候选（8–12mm 步长，单个 < 30s，每个 1 张预览）→ 用户确认。
 2. C# 写 SDF（ps1 内嵌编译，powershell.exe 5.1 跑），行进四面体网格化 → txt（第一行 顶点数 三角数，然后顶点 mm，然后 0 起始三角索引）。
 3. 三角面绕序在 AddTri 里用 SDF 数值梯度定向，Ruby 端不翻面。
 4. Ruby 读 txt 进 `Geom::PolygonMesh`（`add_point` 返回的 1 起始 id 必须存下来传给 `add_polygon(id,id,id)`），`add_faces_from_mesh(mesh, 0)`，全部边 soft+smooth，赋材质写 Enscape XML，设相机背景，`write_image` 出预览，`model.save`。
@@ -28,7 +28,7 @@
 ## 成本与节奏
 - 12 万面导入 SketchUp 约 4–5 分钟，期间 Responding=False、CPU 涨属正常；轮询结果文件，别重复发。
 - 粗模阶段禁止进入细网格/SDF 高分辨率，禁止跑 > 1 分钟的自动化。
-- 命令桥（Windows）：SU 2022 `E:\a\su2022\SketchUp.exe`，桥文件 `%APPDATA%\SketchUp\SketchUp 2022\SketchUp\Plugins\zz_dev_bridge.rb`，轮询 `E:\a\_diag_clothworks\cmd\next.rb`；SU 重启后必须重写 next.rb 才会触发；日志 `cmd\bridge.log`。
+- 命令桥：在 SketchUp 里配置一个能执行 Ruby 的本地桥（例如自己的 Ruby 桥，或仓库 `安装包/SketchUp/` 里的 MCP 插件）；把要跑的 Ruby 代码提交给桥执行，通常方式是桥定时轮询一个命令文件；桥要重启后才生效时，记得重启 SketchUp 或重写命令文件。
 - Ruby 坑：顶层局部变量在方法里不可见（用 `$` 全局）；PowerShell 写含 `$` 的串用单引号；txt/rb 用 UTF-8。
 
 ## 自检

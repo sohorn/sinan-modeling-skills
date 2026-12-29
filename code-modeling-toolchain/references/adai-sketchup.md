@@ -1,6 +1,6 @@
 # ADAI SketchUp Skill + MCP
 
-本地仓库：`E:\工具\建模开源\adai-sketchup-skill-mcp`  
+仓库：https://github.com/laowang-wy/adai-sketchup-skill-mcp  
 版本：0.5.39  
 许可：CPAL-1.0（归属要求见仓库 `LICENSE`、`NOTICE`）  
 来源：https://github.com/laowang-wy/adai-sketchup-skill-mcp
@@ -20,12 +20,12 @@
 - guided 六阶段：完整主形 → 代表构件 → 复制 → 变体 → 表皮细节 → 收尾；每步看图审核。
 - 视觉 review 需要 Agent 实际看图，不是自动相似度评分。
 
-这些设计可用于改我们的 SketchUp Ruby 桥校验层；但不要把 ADAI 的流程描述当成已在本机跑通的证明。
+这些设计可用于改进自己的 SketchUp Ruby 桥校验层；但不要把 ADAI 的流程描述当成已在本地跑通的证明。
 
 ## 兼容与使用边界
 
 - 仓库 README 明确：面向 Windows、Codex/PipClaw；SketchUp 2018/2019 是列出目标，真机验证集中在 2019；2021+ 不作为已验证兼容承诺。
-- 当前用户的 SketchUp 是 2022，因此本机只当候选参考，不直接装它的桥替换现有 Ruby 桥，也不宣称已验证可用。
+- 在 SketchUp 2022 上只当候选参考，不直接装它的桥替换其他 Ruby 桥，也不宣称已验证可用。
 - 它和 `mhyrr/sketchup-mcp` 都是 SketchUp 桥，不能同时装入同一个 SketchUp 实例。
 - 如要试用，先复制当前 SKP 并在独立环境测试：保存文档 → 装 `su_mcp.rbz` → 配置 `node ...\launch.cjs` → `sketchup_ping`/模型摘要核对版本；任何一步失败就停，不动原模型。
 

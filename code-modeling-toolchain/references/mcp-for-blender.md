@@ -1,13 +1,13 @@
 # mcp-for-blender
 
-本地仓库：`E:\工具\建模开源\mcp-for-blender`  
+仓库：https://github.com/ahujasid/mcp-for-blender  
 版本：2.7.0  
 许可：GPL-3.0-or-later（2.4.0 起；旧版有 MIT）  
 来源：https://github.com/ahujasid/mcp-for-blender
 
 ## 安装与启动
 
-前置条件：Blender 3.0+、Python 3.10+、uv。当前 Windows 机器的 `uv`/`blender` 不在默认 PATH 时，先跑 `scripts/check_env.ps1`，不要假定已安装。
+前置条件：Blender 3.0+、Python 3.10+、uv。`uv`/`blender` 不在默认 PATH 时，先跑 `scripts/check_env.ps1`，不要假定已安装。
 
 命令入口来自仓库 README：
 
@@ -36,12 +36,11 @@ uvx mcp-for-blender --port 9876
 
 不要调用仓库里不存在的工具名：没有 `verify_object_grounded`，没有 `ortho-diag screenshot`。需要落地/间隙/曲率检测时，用 `execute_blender_code` 自己写 bmesh、BVH 或 raycast 查询；正交诊断图自己创建正交相机并渲染或导出。
 
-## 本机调用入口（2026-12-29 核实）
+## 调用入口
 
-- MCP 客户端脚本：`E:\司南总控\tools\bl_mcp.py`，命令示例：
-  `E:\a\Python313\python.exe E:\司南总控\tools\bl_mcp.py execute_blender_code @args.json`（`code` 放 args.json；中文用 UTF-8）。
-- 连接前先查 `Get-Process blender` 与 `127.0.0.1:9876`；未连通就明确报告“MCP 未连通”，不改用 `--background` 后台脚本绕开。
-- 当前 Blender 5.3.1，已启用 29 项插件（见 `references/local-blender-addons.md`）；`blender_mcp` 插件与 `node_wrangler` 都在，不要再装 MCP 插件。
+- 在支持 MCP 的宿主/客户端里注册 stdio 命令：`uvx mcp-for-blender --port 9876`；或直接指向本地安装的 `mcp-for-blender` 可执行文件加 `--port 9876`。
+- 连接前先确认 Blender 在运行且 127.0.0.1:9876 在监听；未连通就明确报告“MCP 未连通”，不改用 `--background` 后台脚本绕开。
+- 原环境是 Blender 5.3.1，已启用 29 项插件（见 `references/local-blender-addons.md`）；装过 MCP 插件后不要重复装。
 - `execute_blender_code` 动模型前先存副本；`look` 截图只作轮廓/遮挡辅助，不替代数值回读。
 
 ## 与精度流程的接口

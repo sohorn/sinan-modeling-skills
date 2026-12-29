@@ -1,17 +1,17 @@
 ---
 name: code-modeling-toolchain
-description: 用代码驱动 Blender 或 SketchUp 做精密建模时使用；覆盖本机已装 Blender 插件与硬表面非破坏流程、全四边面布线（三角面 0）、拓扑体检、UV 展开与 PBR 贴图烘焙、SketchUp 导入与 Enscape 材质验收、参数表与数值回读、停止条件。交付到 SU 的活，UV/烘焙/重导/Enscape 验收是必走项。
+description: 用代码驱动 Blender 或 SketchUp 做精密建模时使用；覆盖 Blender 插件建议清单与硬表面非破坏流程、全四边面布线（三角面 0）、拓扑体检、UV 展开与 PBR 贴图烘焙、SketchUp 导入与 Enscape 材质验收、参数表与数值回读、停止条件。交付到 SU 的活，UV/烘焙/重导/Enscape 验收是必走项。
 ---
 
 # 代码建模工具链
 
-控制入口：Blender 走 `E:\司南总控\tools\bl_mcp.py`（MCP for Blender，localhost:9876，必须控制当前打开的 Blender）；SketchUp 沿用本机 Ruby 桥。核心原则：可见、可量、可回滚；没过的门不能写成“以后做”。
+控制入口：Blender 走 MCP for Blender（localhost:9876，必须控制当前打开的 Blender；在支持 MCP 的宿主/客户端里注册 stdio 命令 `mcp-for-blender --port 9876` 即可，见 `references/mcp-for-blender.md`）；SketchUp 走 SketchUp 侧 Ruby 桥，自行配置，或选装仓库根目录 `安装包/SketchUp/` 里的插件。核心原则：可见、可量、可回滚；没过的门不能写成“以后做”。
 
-四个参考仓库仍在 `E:\工具\建模开源\`：`mcp-for-blender`（采用，执行层）、`blender-skills`（95 个工作流包，按需读）、`sketchup-mcp`（候选，优先保留现有 SU Ruby 桥）、`adai-sketchup-skill-mcp`（受管事务参考，SU2022 只当未验证候选）。
+参考仓库（可选，自行克隆）：mcp-for-blender（https://github.com/ahujasid/mcp-for-blender ，执行层）、blender-skills（https://github.com/arjun988/blender-skills ，95 个工作流包，按需读）、sketchup-mcp（https://github.com/mhyrr/sketchup-mcp ，候选）、adai-sketchup-skill-mcp（https://github.com/laowang-wy/adai-sketchup-skill-mcp ，受管事务参考）。
 
-## 本机已装 Blender 插件（2026-12-29 核实）
+## 建议安装的 Blender 插件（原环境 2026-12-29 在 Blender 5.3.1 核实）
 
-Blender 5.3.1，当前启用 29 项：19 个 `bl_ext.blender_org` 扩展，加 MCP for Blender、Node Wrangler 等内置。**已装插件不要重复安装。**
+原环境启用 29 项：19 个 `bl_ext.blender_org` 扩展，加 MCP for Blender、Node Wrangler 等内置。**先在 Blender 里查一下是否已装，已装的不要重复装；这份清单是建议与算子入口参考，不要求同版本。**
 
 - 硬表面/布尔/倒角：Hardflow 1.24.1、ND 2.2.1、EdgeFlow 1.1.2、Bool Tool 2.1.0、LoopTools 4.7.7、BoltFactory 0.7.1
 - 拓扑/重拓扑：PolyQuilt Retopology Tool 1.46.8、TopoPot 1.3.1、Auto Mirror 2.5.4、F2 1.8.5、Simple Renaming 2.1.9
@@ -24,16 +24,16 @@ Blender 5.3.1，当前启用 29 项：19 个 `bl_ext.blender_org` 扩展，加 M
 
 1. **环境与真值**：先确认 Blender 进程与 9876 端口；断连就停并报告“MCP 未连通”，不退回 `--background` 后台脚本。先写参数表与来源；参考图只取比例、轮廓和结构关系，量不到的标 `TBD`，不估算当真是。
 2. **造型与结构**：Blender MCP 实时控制。硬表面走非破坏路线：干净块体底模 → 修改器布尔（Bool Tool / `nd.bool_*` / `object.hardflow_boolean`）→ Bevel 修改器（Angle 30–40°、Segments 2–3、Clamp Overlap、Harden Normals）→ Weighted Normal（或 `nd.wn`）→ 导出前按 `Mirror → Boolean → Bevel → Weighted Normal` 顺序 apply。禁止用 `bmesh.ops` 的布尔/倒角把结果烘死进顶点；禁止把 `generate_3d` 的 AI 网格当硬表面成品。
-3. **数值与拓扑验收**：回读包围盒、分段尺寸、净空/落地、体积、非流形、法线。硬表面件跑 `E:\司南总控\tools\bl_topology_audit.py`，门槛：非流形边 0、边界边 0、孤立点 0、退化面 0、非平面多边面 0、scale=1、**全四边面布线：四边面 100%、三角面 0、N 边面 0**。发现三角面先用 `tris_convert_to_quads`、LoopTools/EdgeFlow 加环切线或局部重布转成四边面，残余要手工切开重布；不设比例容忍，不用三角面或“>95%”交差。不过门先修复，不进入材质。圆柱端盖、球面、倒角收口也用四边面环线封口，不留三角扇或 N 边面。
+3. **数值与拓扑验收**：回读包围盒、分段尺寸、净空/落地、体积、非流形、法线。硬表面件先跑拓扑体检（只读；可用 bmesh 自查，逐项按以下门槛核），门槛：非流形边 0、边界边 0、孤立点 0、退化面 0、非平面多边面 0、scale=1、**全四边面布线：四边面 100%、三角面 0、N 边面 0**。发现三角面先用 `tris_convert_to_quads`、LoopTools/EdgeFlow 加环切线或局部重布转成四边面，残余要手工切开重布；不设比例容忍，不用三角面或“>95%”交差。不过门先修复，不进入材质。圆柱端盖、球面、倒角收口也用四边面环线封口，不留三角扇或 N 边面。
 4. **UV 展开（必走）**：要导出的 mesh 必须有 UV 层；按材质/构件分缝，无重叠，texel density 与尺寸匹配，检查拉伸和接缝（参考包内 `uv-workflow/SKILL.md`）。没有 UV 不得进入导出。
 5. **贴图烘焙与材质（必走）**：Blender 里的噪波/渐变/凹凸等程序材质，导出前必须烘成图像：BaseColor、Roughness、Normal、Metallic（按需）、Alpha/Opacity（玻璃、半透、磨砂）。默认 2048 PNG，文件名与材质一一对应；最终材质节点只保留 Image Texture → Principled BSDF 的导出兼容结构；贴图打包进 `.blend`。禁止把纯程序材质或纯色材质留到 SU 里靠事后补图。
-6. **跨软件导出与导入**：本机 SU 2022 没有 FBX/OBJ 导入器，走 DAE。DAE 会丢材质名、把颜色按线性值处理，导入后按材质清单核对颜色、贴图、透明度并改名；贴图必须在 DAE 中随 UV 带入。不把“导入成功”写成“尺寸/材质正确”，分别回读包围盒、面数与材质。
+6. **跨软件导出与导入**：SU 2022 默认没有 FBX/OBJ 导入器，走 DAE（你的环境如果装了对应导入器可改用）。DAE 会丢材质名、把颜色按线性值处理，导入后按材质清单核对颜色、贴图、透明度并改名；贴图必须在 DAE 中随 UV 带入。不把“导入成功”写成“尺寸/材质正确”，分别回读包围盒、面数与材质。
 7. **SU/Enscape 验收（必走）**：导入后在 SU 查包围盒、原点、比例和组件命名；在 Enscape 材质编辑器里设金属度、粗糙度、透明/磨砂，按 **Enscape 实际画面**验收，不拿 SU 视口缩略图定稿；保存后重开确认。G3/G4/G5 未过不称成品。
 
 ## 硬门（不可降级）
 
 - 必走项固定为：参数表 → 几何 → 全四边面布线 → 数值回读 → UV → 烘焙 → 跨软件回读 → Enscape 实看 → 重开验证。
-- 布线硬门：导出网格必须是 100% 四边面，三角面=0、N 边面=0；不得用“主体四边面占比”替代，也不得把三角化当收尾。确实无法转四边面的局部先停下来说明原因并取得主人同意，不擅自保留三角面。
+- 布线硬门：导出网格必须是 100% 四边面，三角面=0、N 边面=0；不得用“主体四边面占比”替代，也不得把三角化当收尾。确实无法转四边面的局部先停下来说明原因并取得用户同意，不擅自保留三角面。
 - 不得把未做项写进“待确认/后续可做”后照常交付；缺项就判未完成，并在交付说明单列缺哪项。
 - 同一道门/局部最多三版；关键指标无改善或任一通过项回退，立即回滚上一版并报告卡点。
 - 截图只作轮廓与位置辅助，厚度、曲率、间隙、UV 拉伸和材质效果用数值查询或 Enscape 实际画面核对。
@@ -42,7 +42,7 @@ Blender 5.3.1，当前启用 29 项：19 个 `bl_ext.blender_org` 扩展，加 M
 ## 参考文件
 
 - `references/precision-workflow.md`：参数表、G1–G5 退出门、UV/烘焙硬门与 bpy 回读示例
-- `references/local-blender-addons.md`：本机已装 Blender 插件清单、算子入口与使用边界
+- `references/local-blender-addons.md`：Blender 插件建议清单、算子入口与使用边界
 - `references/mcp-for-blender.md`：MCP 连接、工具面与截图限制
 - `references/blender-skills.md`：95 个外部工作流包的按需路由；含硬表面与 UV/材质/导出路线
 - `references/sketchup-mcp.md`：SU 2022 导入限制、现有 Ruby 桥与 DAE 注意事项

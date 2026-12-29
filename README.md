@@ -15,9 +15,11 @@
 
 ## 建议安装的插件
 
-Blender 端（走 Blender 官方扩展平台 extensions.blender.org，装完保存偏好）：
+仓库 `安装包/` 目录附了可直接装的包：`安装包/Blender/blender_mcp.py`（MCP for Blender 插件）和 `安装包/SketchUp/` 下的两个 .rbz，各自的来源、版本、许可与安装步骤见 `安装包/README.md`。其余 Blender 扩展没有离线包，走 Blender 官方扩展平台（extensions.blender.org）按名字搜装，装完保存偏好。
 
-- MCP for Blender（mcp-for-blender 2.7.0）：豆包连接 Blender 的入口，来源 https://github.com/ahujasid/mcp-for-blender 。用 `uvx mcp-for-blender install-addon` 安装，或在 Blender 里启用 `Interface: MCP for Blender`；3D 视图按 N 在面板里启动服务，默认 localhost:9876。前置：Blender 3.0+、Python 3.10+、uv。
+Blender 端：
+
+- MCP for Blender（mcp-for-blender）：豆包连接 Blender 的入口。安装包在 `安装包/Blender/blender_mcp.py`，在 Blender 偏好设置 → 插件 → 从磁盘安装里选它；也可用 `uvx mcp-for-blender install-addon` 或扩展平台安装。启用后 3D 视图按 N 在 MCP for Blender 面板里启动服务，默认 localhost:9876。前置：Blender 3.0+、Python 3.10+、uv（命令行方式需要）。来源 https://github.com/ahujasid/mcp-for-blender
 - 硬表面 / 布尔 / 倒角：Hardflow、ND、EdgeFlow、Bool Tool、LoopTools、BoltFactory
 - 拓扑 / 重拓扑 / 辅助：PolyQuilt Retopology Tool、TopoPot、Auto Mirror、F2、Simple Renaming、Extra Mesh Objects、Extra Curve Objects、Archimesh、ClothDrop Reborn
 - 材质辅助：Node Wrangler（Blender 自带）
@@ -25,7 +27,8 @@ Blender 端（走 Blender 官方扩展平台 extensions.blender.org，装完保�
 SketchUp 端：
 
 - SketchUp 2022 + Enscape：材质与画面验收；SU 2022 没有 FBX/OBJ 导入器，跨软件走 DAE。
-- 可选 sketchup-mcp 0.1.17（https://github.com/mhyrr/sketchup-mcp ）：默认端口也是 9876，与 mcp-for-blender 冲突，同一时间只能开一个；已有可用的 SU Ruby 桥时不必装。
+- 可选 sketchup-mcp 0.1.17：安装包在 `安装包/SketchUp/mhyrr_sketchup-mcp_0.1.17.rbz`，在 SketchUp 的扩展程序管理器里选安装扩展程序安装。默认端口也是 9876，与 mcp-for-blender 冲突，同一时间只能开一个；已有可用的 SU Ruby 桥时不必装。来源 https://github.com/mhyrr/sketchup-mcp
+- 可选 ADAI_su_mcp 0.5.39：安装包在 `安装包/SketchUp/ADAI_su_mcp_0.5.39.rbz`，属未验证候选，不要和 sketchup-mcp 装进同一个 SketchUp 实例。来源 https://github.com/laowang-wy/adai-sketchup-skill-mcp
 
 未装、不要假设可用的付费插件：Hard Ops、BoxCutter、MACHIN3tools、Flip Fluids、Auto-Rig Pro、BlenderGPT。
 

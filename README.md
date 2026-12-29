@@ -2,11 +2,22 @@
 
 司南建模 skill 的公开版：在豆包里通过 MCP 连接操控 Blender（SketchUp 走本地 Ruby 桥）完成三维建模。
 
-## 包含
+## 作用
 
-- `code-modeling-toolchain/`：用代码驱动 Blender 或 SketchUp 做精密建模，覆盖硬表面非破坏流程、全四边面布线、拓扑体检、UV 展开与 PBR 贴图烘焙、SketchUp 导入与 Enscape 材质验收、参数表与数值回读。
-- `image-to-3d-organic/`：把参考图做成三维异形模型的门禁与验收流程，覆盖骨架拓扑优先、粗模多候选确认、SDF 体素网格化与工程指标验收。
+- `code-modeling-toolchain/`：用代码驱动 Blender 或 SketchUp 做精密建模。给出从参数表到验收的硬顺序：环境确认 → 造型结构（硬表面非破坏流程）→ 数值与拓扑验收（100% 四边面、三角面 0）→ UV 展开 → PBR 贴图烘焙 → 跨软件导出导入 → Enscape 实看验收。附本机已装 Blender 插件清单与算子入口、数值回读示例。
+- `image-to-3d-organic/`：把参考图做成三维异形有机体（雕塑、异形摆件、液态金属等）的门禁流程。先做输入体检与拓扑骨架判断，再出 2–3 个粗模候选，确认方向后才进 SDF 体素精修，最后按尺寸误差、网格体检、最细特征等工程指标验收。
 
-## 使用
+## 用法
 
-把对应的 skill 目录放进你的 skills 目录（例如 `.user_skills/`）即可。每个 skill 的入口是 `SKILL.md`，细则在 `references/`，脚本在 `scripts/`。Blender 控制走 MCP 连接本机正在运行的 Blender。
+1. 把对应 skill 目录放进你的 skills 目录（例如 `.user_skills/`）。每个 skill 的入口是 `SKILL.md`，细则在 `references/`，脚本在 `scripts/`。
+2. 在豆包（或其它支持 skill 的 agent）里点名使用，说明建模任务。
+3. Blender 需先打开并启用 MCP for Blender，监听 localhost:9876；`code-modeling-toolchain` 通过 MCP 控制 Blender，SketchUp 走本地 Ruby 桥。
+
+## 弊端
+
+- 路径写死在本机：多处引用 `E:\司南总控\...`、`E:\工具\建模开源\...` 等绝对路径，换机器要自己改。
+- 依赖特定环境：Blender 5.3.1 加 MCP for Blender 插件（9876 端口）、SketchUp 2022 加本地 Ruby 桥；没有这些环境，skill 读了也跑不动。
+- 流程重、门槛硬：全四边面、三角面 0、UV 和烘焙为必走项，缺项判未完成；不是一键出模型的自动化，照做耗时。
+- 图生异形只覆盖有机体路线（SDF 体素网格化），不适用于硬表面、建筑和室内；只有单图时只能定正面比例，背面和厚度靠假设。
+- 部分环节要人手动：坯子库加密插件不能脚本调用，必须本人到界面点；AI 图生 3D 服务只作粗模候选，且要联网并经同意。
+- 会过时：插件版本、端口、路径按 2026-12 的本机环境核实，软件升级后可能对不上。

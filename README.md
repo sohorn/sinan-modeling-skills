@@ -10,7 +10,7 @@
 ## 用法
 
 1. 装插件：Blender 里装 MCP for Blender（安装包在 `安装包/Blender/blender_mcp.py`，在 Blender 偏好设置 → 插件 → 从磁盘安装里选它；也可用 `uvx mcp-for-blender install-addon` 或扩展平台安装）。启用后在 3D 视图按 N，在 MCP for Blender 面板里启动服务，默认 localhost:9876。
-2. 在你的 MCP 宿主/客户端里注册 `mcp-for-blender` 的 stdio 命令：`uvx mcp-for-blender --port 9876`，或本地可执行文件的路径加 `--port 9876`。
+2. 在你的 MCP 宿主/客户端里注册 `mcp-for-blender` 的 stdio 命令：`uvx mcp-for-blender --port 9876`，或本地可执行文件的路径加 `--port 9876`。宿主没有原生 MCP 客户端时，用随附的命令行入口：`python code-modeling-toolchain/scripts/blender_mcp.py tools` 看工具列表、`python code-modeling-toolchain/scripts/blender_mcp.py execute_blender_code @args.json` 调工具。
 3. 把对应的 skill 目录放进你的 skills 目录（例如 `.user_skills/`）。每个 skill 的入口是 `SKILL.md`，细则在 `references/`，脚本在 `scripts/`。
 4. 在对话里点名使用：Blender 侧通过 MCP 的 `execute_blender_code` / `get_scene_info` / `look` 操控；SketchUp 侧走 SketchUp 的 Ruby 桥（自行配置，或选装 `安装包/SketchUp/` 里的插件）。
 

@@ -5,7 +5,7 @@ description: 用代码驱动 Blender 或 SketchUp 做精密建模时使用；覆
 
 # 代码建模工具链
 
-控制入口：Blender 走 MCP for Blender（localhost:9876，必须控制当前打开的 Blender；在支持 MCP 的宿主/客户端里注册 stdio 命令 `mcp-for-blender --port 9876` 即可，见 `references/mcp-for-blender.md`）；SketchUp 走 SketchUp 侧 Ruby 桥，自行配置，或选装仓库根目录 `安装包/SketchUp/` 里的插件。核心原则：可见、可量、可回滚；没过的门不能写成“以后做”。
+控制入口：Blender 走 MCP for Blender（localhost:9876，必须控制当前打开的 Blender；在支持 MCP 的宿主/客户端里注册 stdio 命令 `mcp-for-blender --port 9876` 即可，见 `references/mcp-for-blender.md`；宿主没有原生 MCP 客户端时用随附的命令行入口 `scripts/blender_mcp.py`，先跑 `python scripts/blender_mcp.py tools` 确认连通）；SketchUp 走 SketchUp 侧 Ruby 桥，自行配置，或选装仓库根目录 `安装包/SketchUp/` 里的插件。核心原则：可见、可量、可回滚；没过的门不能写成“以后做”。
 
 参考仓库（可选，自行克隆）：mcp-for-blender（https://github.com/ahujasid/mcp-for-blender ，执行层）、blender-skills（https://github.com/arjun988/blender-skills ，95 个工作流包，按需读）、sketchup-mcp（https://github.com/mhyrr/sketchup-mcp ，候选）、adai-sketchup-skill-mcp（https://github.com/laowang-wy/adai-sketchup-skill-mcp ，受管事务参考）。
 

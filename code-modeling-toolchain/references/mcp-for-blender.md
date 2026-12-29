@@ -39,6 +39,7 @@ uvx mcp-for-blender --port 9876
 ## 调用入口
 
 - 在支持 MCP 的宿主/客户端里注册 stdio 命令：`uvx mcp-for-blender --port 9876`；或直接指向本地安装的 `mcp-for-blender` 可执行文件加 `--port 9876`。
+- 没有原生 MCP 客户端的宿主：用随附的 `scripts/blender_mcp.py`（Python 3 标准库，无额外依赖）。先 `python scripts/blender_mcp.py tools` 看工具列表，再 `python scripts/blender_mcp.py execute_blender_code @args.json` 调工具（`code` 放 args.json 的 `code` 字段，中文用 UTF-8）。可执行文件用环境变量 `MCP_FOR_BLENDER_EXE` 指定；不设时从 PATH 找 `mcp-for-blender` 或经 `uvx mcp-for-blender` 启动；端口用 `BLENDER_PORT`（默认 9876）。
 - 连接前先确认 Blender 在运行且 127.0.0.1:9876 在监听；未连通就明确报告“MCP 未连通”，不改用 `--background` 后台脚本绕开。
 - 原环境是 Blender 5.3.1，已启用 29 项插件（见 `references/local-blender-addons.md`）；装过 MCP 插件后不要重复装。
 - `execute_blender_code` 动模型前先存副本；`look` 截图只作轮廓/遮挡辅助，不替代数值回读。
